@@ -1,10 +1,14 @@
 # Size Pose Rig
 
-Blenderで手足を動かして、絵や漫画のためのポーズを作れる無料の男女素体です。日本語の操作パネルが付いています。
+**[English guide](README.en.md) · [Terms of use](TERMS.en.md)**
+
+Free Blender posing rigs with Japanese and English controls.
+
+Blenderで手足を動かして、絵や漫画のためのポーズを作れる無料の男女素体です。操作パネルは日本語と英語に対応しています。
 
 **画像・動画作品の商用利用OK ／ クレジット不要 ／ モデルデータの再配布・転売禁止**
 
-**[男女セットをダウンロード（ZIP・v1.0.0）](https://github.com/lllegss/size-pose-rig/releases/download/v1.0.0/SizePose-Rig-v1.0.0.zip)**　｜　[リリース情報](https://github.com/lllegss/size-pose-rig/releases/tag/v1.0.0)
+**[Download ZIP · 男女セットをダウンロード（ZIP・v1.1.0）](https://github.com/lllegss/size-pose-rig/releases/download/v1.1.0/SizePose-Rig-v1.1.0.zip)**　｜　[リリース情報](https://github.com/lllegss/size-pose-rig/releases/tag/v1.1.0)
 
 ![Blenderの操作画面](step3_panel.png)
 
@@ -12,9 +16,9 @@ Blenderで手足を動かして、絵や漫画のためのポーズを作れる�
 
 Blender 5.3.1 で動作を確認しています。ZIPを展開し、女性用の `SizePose-female.blend` または男性用の `SizePose-male.blend` を開きます。
 
-1. 3Dビューにマウスを置き、`N` キーでサイドバーを開き、**Size Pose** を選びます。
+1. 3Dビューにマウスを置き、`N` キーでサイドバーを開き、**Size Pose** を選びます。上部の **日本語** と **English** で表示を切り替えられます。初回はBlenderが日本語なら日本語、それ以外は英語です。ファイルを保存すると選択した言語もシーンに保存されます。
 2. **左手** を選び、`G` で手を動かしてクリックで確定します。手の位置を保ったまま **肘の向き** を調整できます。赤は人物の右側、青は左側です。
-3. **背骨全体** を選び、前後・ひねり・側屈を調整します。矢印は1回5°、`Shift` を押しながらで1°ずつ動きます。数値の直接入力もできます。
+3. **背骨全体** を選び、前後・ひねり・側屈を調整します。左右のボタンは1回5°、`Shift` を押しながらで1°ずつ動きます。数値の直接入力もできます。
 4. **ポーズ見本** から始めることもできます。1つ前の操作に戻るには `Ctrl+Z`、最初の状態に戻すには **全身を初期姿勢に戻す** を使います。
 
 ### パネルが表示されないとき

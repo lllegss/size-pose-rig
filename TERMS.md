@@ -1,6 +1,6 @@
-# Size Pose Rig v1.0.0 利用条件
+# Size Pose Rig v1.1.0 利用条件
 
-配布者　[lllegss](https://github.com/lllegss/size-pose-rig)
+[English terms](TERMS.en.md) · 配布者　[lllegss](https://github.com/lllegss/size-pose-rig)
 
 ## モデルとリグ
 

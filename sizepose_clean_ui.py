@@ -1,7 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Size Pose Clean Rig — Minimal Step 3 Panel (3D Viewport -> N -> Size Pose)."""
 import math
 import bpy
 from mathutils import Euler, Vector, Quaternion
+
+
+# Store the override with this scene. Never change Blender's locale.
+_LANGUAGE = "sizepose_panel_language"
+
+
+def _language(context):
+    default = "JA" if bpy.app.translations.locale.lower().startswith("ja") else "EN"
+    return context.scene.get(_LANGUAGE, default) if context.scene else default
+
+
+class SIZEPOSE_CLEAN_OT_language(bpy.types.Operator):
+    bl_idname = "sizepose_clean.language"
+    bl_label = "日本語 / English"
+    bl_options = {"INTERNAL"}
+
+    language: bpy.props.EnumProperty(items=(("JA", "日本語", ""), ("EN", "English", "")))
+
+    def execute(self, context):
+        context.scene[_LANGUAGE] = self.language
+        for window in context.window_manager.windows:
+            for area in window.screen.areas:
+                if area.type == "VIEW_3D":
+                    area.tag_redraw()
+        return {"FINISHED"}
+
+
+class _PanelOperator:
+    @classmethod
+    def description(cls, context, properties):
+        if _language(context) == "EN":
+            return cls.hint_en
+        return getattr(cls, "bl_description", "") or cls.bl_label
 
 
 def _find_arm(context):
@@ -28,7 +62,8 @@ def _reset_arm(arm):
             arm[k] = 0.0
 
 
-class SIZEPOSE_CLEAN_OT_select_ctrl(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_select_ctrl(_PanelOperator, bpy.types.Operator):
+    hint_en = "Select this control"
     bl_idname = "sizepose_clean.select_ctrl"
     bl_label = "部位コントローラーを選択"
     bl_options = {"REGISTER", "UNDO"}
@@ -68,7 +103,8 @@ class SIZEPOSE_CLEAN_OT_select_ctrl(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_toggle_poles(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_poles(_PanelOperator, bpy.types.Operator):
+    hint_en = "Show or hide elbow and knee pole controls"
     bl_idname = "sizepose_clean.toggle_poles"
     bl_label = "肘・膝ポール表示切替"
     bl_options = {"REGISTER", "UNDO"}
@@ -99,7 +135,8 @@ def _set_rot_deg(arm, bone_name, rx=0.0, ry=0.0, rz=0.0):
     pb.rotation_euler = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), "XYZ")
 
 
-class SIZEPOSE_CLEAN_OT_test_pose(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_test_pose(_PanelOperator, bpy.types.Operator):
+    hint_en = "Apply a full-body pose and switch the limbs to IK"
     bl_idname = "sizepose_clean.test_pose"
     bl_label = "テストポーズを適用"
     bl_options = {"REGISTER", "UNDO"}
@@ -184,7 +221,8 @@ class SIZEPOSE_CLEAN_OT_test_pose(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_reset_selected(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_reset_selected(_PanelOperator, bpy.types.Operator):
+    hint_en = "Reset the selected control"
     bl_idname = "sizepose_clean.reset_selected"
     bl_label = "選択ボーンを0°に戻す"
     bl_options = {"REGISTER", "UNDO"}
@@ -211,7 +249,8 @@ class SIZEPOSE_CLEAN_OT_reset_selected(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_toggle_hand_space(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_hand_space(_PanelOperator, bpy.types.Operator):
+    hint_en = "Switch between following the torso and staying in world space"
     bl_idname = "sizepose_clean.toggle_hand_space"
     bl_label = "手の追従切替 (胴体/空間)"
     bl_options = {"REGISTER", "UNDO"}
@@ -368,7 +407,8 @@ def _switch_limb(arm, arms, fk):
         bpy.ops.sizepose_clean.select_ctrl(bone_name=target + selected[-2:], allow_move=not fk)
 
 
-class SIZEPOSE_CLEAN_OT_toggle_limb_mode(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_limb_mode(_PanelOperator, bpy.types.Operator):
+    hint_en = "Switch between IK and FK while keeping the current pose"
     bl_idname = "sizepose_clean.toggle_limb_mode"
     bl_label = "腕・脚の操作を切替"
     bl_description = "現在の姿勢を引き継いで、先端を動かすIKと関節を回すFKを切り替えます"
@@ -384,7 +424,8 @@ class SIZEPOSE_CLEAN_OT_toggle_limb_mode(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_toggle_digits(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_digits(_PanelOperator, bpy.types.Operator):
+    hint_en = "Show or hide finger and toe controls"
     bl_idname = "sizepose_clean.toggle_digits"
     bl_label = "指・足指ボーン表示切替"
     bl_options = {"REGISTER", "UNDO"}
@@ -407,7 +448,8 @@ class SIZEPOSE_CLEAN_OT_toggle_digits(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_toggle_auto_shoulder(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_auto_shoulder(_PanelOperator, bpy.types.Operator):
+    hint_en = "Toggle automatic shoulder motion"
     bl_idname = "sizepose_clean.toggle_auto_shoulder"
     bl_label = "肩・鎖骨・肩甲骨の自動連動切替"
     bl_options = {"REGISTER", "UNDO"}
@@ -428,7 +470,8 @@ class SIZEPOSE_CLEAN_OT_toggle_auto_shoulder(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SIZEPOSE_CLEAN_OT_toggle_limits(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_toggle_limits(_PanelOperator, bpy.types.Operator):
+    hint_en = "Toggle joint limits to prevent backward bending"
     bl_idname = "sizepose_clean.toggle_limits"
     bl_label = "逆折れ防止リミット切替"
     bl_options = {"REGISTER", "UNDO"}
@@ -457,7 +500,8 @@ class SIZEPOSE_CLEAN_OT_toggle_limits(bpy.types.Operator):
 SPINE_CONTROLS = {"ctrl_chest": "背骨全体", "ctrl_lumbar": "腰椎", "ctrl_thorax": "胸椎"}
 
 
-class SIZEPOSE_CLEAN_OT_spine(bpy.types.Operator):
+class SIZEPOSE_CLEAN_OT_spine(_PanelOperator, bpy.types.Operator):
+    hint_en = "Adjust by 5 degrees per click. Hold Shift for 1 degree."
     bl_idname = "sizepose_clean.spine"
     bl_label = "背骨の調整"
     bl_description = "選択した範囲を5度ずつ調整します。Shiftを押しながらクリックすると1度ずつ動きます"
@@ -492,24 +536,54 @@ class SIZEPOSE_CLEAN_OT_spine(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def _draw_spine(box, pb):
-    box.label(text=SPINE_CONTROLS[pb.name] + "   ±5°   Shift で ±1°")
+_EN = {
+    "Size Pose アーマチュアを選択してください": "Select the Size Pose rig",
+    "背骨全体": "Spine", "腰椎": "Lumbar", "胸椎": "Thoracic",
+    "反る": "Back", "曲げる": "Fwd", "前後": "Bend", "ひねり": "Twist", "側屈": "Side",
+    "右": "Right", "左": "Left", "選択を戻す": "Reset Part", "背骨をリセット": "Reset Spine",
+    "腕": "Arms", "脚": "Legs", "FK・回転": "FK", "IK・移動": "IK",
+    "肩": "Shoulder", "頭": "Head", "上腕": "Upper Arm", "肘": "Elbow", "前腕ひねり": "Arm Twist",
+    "手": "Hand", "骨盤": "Pelvis", "もも": "Thigh", "膝": "Knee", "足": "Foot",
+    "全体": "Root", "足の傾き": "Foot Tilt", "足の甲": "Midfoot",
+    "G 移動    R 回転": "G  Move    R  Rotate", "R 回転": "R  Rotate",
+    "肘の向き": "Elbow Swivel", "膝の向き": "Knee Swivel",
+    "肘を曲げる": "Elbow Bend", "膝を曲げる": "Knee Bend", "手首の曲げ": "Wrist Bend",
+    "前腕のひねり": "Forearm Twist", "手首の傾き": "Wrist Tilt", "上げ下げ": "Raise / Lower",
+    "足首の曲げ": "Ankle Bend", "足の甲の曲げ": "Midfoot Bend", "足先の向き": "Foot Turn",
+    "うなずき": "Nod", "左右向き": "Turn", "首かしげ": "Head Tilt",
+    "骨盤の前後傾": "Pelvis Pitch", "骨盤のひねり": "Pelvis Twist", "骨盤の傾き": "Pelvis Tilt",
+    "回転 X": "Rotate X", "回転 Y": "Rotate Y", "回転 Z": "Rotate Z",
+    "選択部位を戻す": "Reset Selected", "握り": "Grip", "かかと": "Heel Raise",
+    "指・足指": "Digits", "逆折れ防止": "Limits",
+    "手の位置   胴体に追従": "Hands Follow Torso", "手の位置   空間に固定": "Hands Fixed in Space",
+    "肘・膝の向きと肩の連動": "Elbows, Knees & Shoulders",
+    "3Dポールを表示": "Show Pole Controls", "肩の自動連動": "Auto Shoulders",
+    "ポーズ見本": "Pose Presets", "全身に適用し、腕と脚をIKに切替": "Full body · switches to IK",
+    "万歳": "Arms Up", "しゃがむ": "Squat", "つま先立ち": "Tiptoe", "つま先しゃがみ": "Toe Squat",
+    "拳とパー": "Fist / Open", "指差し": "Point", "足首の底屈": "Point Foot", "足首の背屈": "Flex Foot",
+    "全身を初期姿勢に戻す": "Reset Full Pose",
+}
+
+
+def _draw_spine(box, pb, tr):
+    hint = "   ±5°   Shift ±1°"
+    box.label(text=tr(SPINE_CONTROLS[pb.name]) + hint, translate=False)
     for axis, (negative, label, positive) in enumerate((
         ("反る", "前後", "曲げる"), ("右", "ひねり", "左"), ("左", "側屈", "右"),
     )):
         row = box.row(align=True)
         for step, title in ((-1, negative), (0, label), (1, positive)):
             if step == 0:
-                row.prop(pb, "rotation_euler", index=axis, text=title)
+                row.prop(pb, "rotation_euler", index=axis, text=tr(title), translate=False)
             else:
                 col = row.column(align=True)
                 col.ui_units_x = 2.6
-                op = col.operator("sizepose_clean.spine", text=title)
+                op = col.operator("sizepose_clean.spine", text=tr(title), translate=False)
                 op.axis = axis
                 op.step = step
     row = box.row(align=True)
-    row.operator("sizepose_clean.reset_selected", text="選択を戻す")
-    row.operator("sizepose_clean.spine", text="背骨をリセット").axis = -1
+    row.operator("sizepose_clean.reset_selected", text=tr("選択を戻す"), translate=False)
+    row.operator("sizepose_clean.spine", text=tr("背骨をリセット"), translate=False).axis = -1
 
 
 class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
@@ -521,9 +595,24 @@ class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         layout = self.layout
+        lang = _language(context)
+        english = lang == "EN"
+
+        def tr(text):
+            return _EN[text] if english else text
+
+        def sided(side, title):
+            if english:
+                return ("R " if side == "右" else "L ") + tr(title)
+            return side + title
+
+        row = layout.row(align=True)
+        for code, name in (("JA", "日本語"), ("EN", "English")):
+            row.operator("sizepose_clean.language", text=name, translate=False,
+                         depress=lang == code).language = code
         arm = _find_arm(context)
         if arm is None:
-            layout.label(text="Size Pose アーマチュアを選択してください")
+            layout.label(text=tr("Size Pose アーマチュアを選択してください"), translate=False)
             return
 
         arms_fk, legs_fk = arm["arms_fk_mode"], arm["legs_fk_mode"]
@@ -532,11 +621,11 @@ class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
         row = layout.row(align=True)
         for key, title, fk in (("arms", "腕", arms_fk), ("legs", "脚", legs_fk)):
             label = "FK・回転" if fk else "IK・移動"
-            row.operator("sizepose_clean.toggle_limb_mode", text=f"{title}  {label}",
+            row.operator("sizepose_clean.toggle_limb_mode", text=f"{tr(title)}  {tr(label)}", translate=False,
                          depress=fk).limb = key
 
         def pick(row, title, name):
-            op = row.operator("sizepose_clean.select_ctrl", text=title, depress=selected == name)
+            op = row.operator("sizepose_clean.select_ctrl", text=title, translate=False, depress=selected == name)
             op.bone_name = name
             op.allow_move = name.startswith(("ctrl_hand_", "ctrl_foot_", "ctrl_pole_",
                                              "ctrl_root", "ctrl_pelvis"))
@@ -545,14 +634,14 @@ class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
         grid.scale_y = 1.15
         def pair(label, bone, middle=None):
             row = grid.row(align=True)
-            pick(row, "右" + label, bone + ".R")
+            pick(row, sided("右", label), bone + ".R")
             if middle:
-                pick(row, *middle)
-            pick(row, "左" + label, bone + ".L")
+                pick(row, tr(middle[0]), middle[1])
+            pick(row, sided("左", label), bone + ".L")
         pair("肩", "ctrl_shoulder", ("頭", "ctrl_head"))
         row = grid.row(align=True)
         for name, title in SPINE_CONTROLS.items():
-            pick(row, title, name)
+            pick(row, tr(title), name)
         if arms_fk:
             pair("上腕", "ik_upper_arm")
             pair("肘", "ik_forearm")
@@ -567,17 +656,17 @@ class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
             pair("足の甲", "midfoot")
 
         def slider(box, key, title):
-            box.prop(arm, '["' + key + '"]', text=title, slider=True)
+            box.prop(arm, '["' + key + '"]', text=title, translate=False, slider=True)
         pb = arm.pose.bones.get(selected)
         if selected in SPINE_CONTROLS:
-            _draw_spine(layout.box(), pb)
+            _draw_spine(layout.box(), pb, tr)
         elif pb and pb in (getattr(context, "selected_pose_bones", None) or ()):
             box = layout.box()
             move = not all(pb.lock_location)
-            box.label(text="G 移動    R 回転" if move else "R 回転", icon="ORIENTATION_LOCAL")
+            box.label(text=tr("G 移動    R 回転" if move else "R 回転"), translate=False, icon="ORIENTATION_LOCAL")
             if selected.startswith(("ctrl_hand_ik.", "ctrl_foot_ik.")):
                 key = "elbow_swivel_" if "hand" in selected else "knee_swivel_"
-                slider(box, key + selected[-1], "肘の向き" if "hand" in selected else "膝の向き")
+                slider(box, key + selected[-1], tr("肘の向き" if "hand" in selected else "膝の向き"))
             labels = {
                 "ik_forearm": ("肘を曲げる", "", ""), "shin": ("膝を曲げる", "", ""),
                 "ctrl_hand_ik": ("手首の曲げ", "前腕のひねり", "手首の傾き"),
@@ -593,53 +682,53 @@ class SIZEPOSE_CLEAN_PT_panel(bpy.types.Panel):
                 col = box.column(align=True)
                 for i, label in enumerate(labels):
                     if label and not pb.lock_rotation[i]:
-                        col.prop(pb, "rotation_euler", index=i, text=label)
-            box.operator("sizepose_clean.reset_selected", text="選択部位を戻す", icon="LOOP_BACK")
+                        col.prop(pb, "rotation_euler", index=i, text=tr(label), translate=False)
+            box.operator("sizepose_clean.reset_selected", text=tr("選択部位を戻す"), translate=False, icon="LOOP_BACK")
 
         col = layout.column(align=True)
         for key, title in (("hand_grip", "握り"), ("heel_raise", "かかと")):
             if key == "heel_raise" and legs_fk:
                 continue
             for side, label in (("R", "右"), ("L", "左")):
-                slider(col, key + "_" + side, label + title)
+                slider(col, key + "_" + side, sided(label, title))
         digits = arm.data.collections["Fingers (10)"].is_visible
         row = layout.row(align=True)
-        row.operator("sizepose_clean.toggle_digits", text="指・足指", depress=digits,
+        row.operator("sizepose_clean.toggle_digits", text=tr("指・足指"), translate=False, depress=digits,
                      icon="HIDE_OFF" if digits else "HIDE_ON")
-        row.operator("sizepose_clean.toggle_limits", text="逆折れ防止",
+        row.operator("sizepose_clean.toggle_limits", text=tr("逆折れ防止"), translate=False,
                      depress=bool(arm["joint_limits_on"]))
         if not arms_fk:
             follow = arm["hands_follow_torso"]
             layout.operator("sizepose_clean.toggle_hand_space",
-                            text="手の位置   胴体に追従" if follow else "手の位置   空間に固定",
+                            text=tr("手の位置   胴体に追従" if follow else "手の位置   空間に固定"), translate=False,
                             icon="LINKED" if follow else "UNLINKED")
 
         def fold(key, label):
             header, body = layout.panel("sizepose_clean_" + key, default_closed=True)
-            header.label(text=label)
+            header.label(text=tr(label), translate=False)
             return body
         extra = fold("extra", "肘・膝の向きと肩の連動")
         if extra:
             for key, label, fk in (("elbow", "肘", arms_fk), ("knee", "膝", legs_fk)):
                 if not fk:
                     for side, title in (("R", "右"), ("L", "左")):
-                        slider(extra, key + "_swivel_" + side, title + label + "の向き")
+                        slider(extra, key + "_swivel_" + side, sided(title, label + "の向き"))
             if not (arms_fk and legs_fk):
-                extra.operator("sizepose_clean.toggle_poles", text="3Dポールを表示",
+                extra.operator("sizepose_clean.toggle_poles", text=tr("3Dポールを表示"), translate=False,
                                depress=arm.data.collections["Poles (Optional)"].is_visible)
-            extra.operator("sizepose_clean.toggle_auto_shoulder", text="肩の自動連動",
+            extra.operator("sizepose_clean.toggle_auto_shoulder", text=tr("肩の自動連動"), translate=False,
                            depress=bool(arm["auto_shoulder_on"]))
         presets = fold("presets", "ポーズ見本")
         if presets:
-            presets.label(text="全身に適用し、腕と脚をIKに切替")
+            presets.label(text=tr("全身に適用し、腕と脚をIKに切替"), translate=False)
             buttons = presets.grid_flow(columns=2, even_columns=True, align=True)
             for name, label in (("arms_overhead", "万歳"), ("squat", "しゃがむ"),
                                 ("tiptoe", "つま先立ち"), ("tiptoe_squat", "つま先しゃがみ"),
                                 ("hands_grip", "拳とパー"), ("hands_point", "指差し"),
                                 ("ankle_plantar", "足首の底屈"), ("ankle_dorsi", "足首の背屈"),
                                 ("ankle_tilt", "足の傾き")):
-                buttons.operator("sizepose_clean.test_pose", text=label).preset = name
-        layout.operator("sizepose_clean.test_pose", text="全身を初期姿勢に戻す", icon="LOOP_BACK").preset = "reset"
+                buttons.operator("sizepose_clean.test_pose", text=tr(label), translate=False).preset = name
+        layout.operator("sizepose_clean.test_pose", text=tr("全身を初期姿勢に戻す"), translate=False, icon="LOOP_BACK").preset = "reset"
 
 
 def _show_sidebar():
@@ -667,6 +756,7 @@ def register():
     bpy.utils.register_class(SIZEPOSE_CLEAN_OT_toggle_auto_shoulder)
     bpy.utils.register_class(SIZEPOSE_CLEAN_OT_toggle_limits)
     bpy.utils.register_class(SIZEPOSE_CLEAN_OT_spine)
+    bpy.utils.register_class(SIZEPOSE_CLEAN_OT_language)
     bpy.utils.register_class(SIZEPOSE_CLEAN_PT_panel)
     if not bpy.app.background:
         bpy.app.timers.register(_show_sidebar, first_interval=.6)
@@ -684,11 +774,12 @@ def unregister():
     bpy.utils.unregister_class(SIZEPOSE_CLEAN_OT_test_pose)
     bpy.utils.unregister_class(SIZEPOSE_CLEAN_OT_toggle_poles)
     bpy.utils.unregister_class(SIZEPOSE_CLEAN_OT_select_ctrl)
+    bpy.utils.unregister_class(SIZEPOSE_CLEAN_OT_language)
 
 
 if __name__ == "__main__":
     try:
         unregister()
-    except Exception:
+    except (RuntimeError, ValueError, TypeError):
         pass
     register()
